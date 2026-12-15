@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ECU Monitor</title>
+<meta name="claude:search" content="แดชบอร์ดรถซิ่งแบบจำลอง ธีมมืดลายคาร์บอน นีออนแดงส้ม มาตรวัดรอบเครื่องใหญ่ ไฟเตือนเปลี่ยนเกียร์ ความเร็ว เกียร์ อุณหภูมิน้ำ คันเร่ง GPS และแบตเตอรี่ชุดจอ ข้อมูลสุ่ม คล้ายหน้าจอรถแข่งหรือเกมแข่งรถ">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap">
+<style>
+:root{--bg:#07080b;--pn:#10131a;--ln:#242a36;--tx:#eef2f7;--mu:#7d8798;--hot:#ff2a3d;--org:#ff8a1f;--cy:#19e3ff;--gr:#32ff8a;color-scheme:dark;
+--f:"Orbitron","Segoe UI",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:var(--tx);font-family:system-ui,"Noto Sans Thai",sans-serif;max-width:520px;margin:0 auto;padding:10px 10px 84px;
+background:repeating-linear-gradient(45deg,#0a0c11 0 3px,#07080b 3px 6px) ,var(--bg);min-height:100vh}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.logo{font:900 15px var(--f);letter-spacing:2px;font-style:italic}
+.logo b{color:var(--hot)}
+.st{font:500 10px var(--f);color:var(--mu);margin-left:auto;display:flex;align-items:center;gap:6px}
+.led{width:8px;height:8px;border-radius:50%;background:#444}
+.on .led{background:var(--gr);box-shadow:0 0 10px var(--gr)}
+.btn{font:700 11px var(--f);letter-spacing:1px;color:#fff;background:linear-gradient(135deg,var(--hot),var(--org));border:0;padding:9px 14px;cursor:pointer;
+clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);transform:skewX(0)}
+.btn.g{background:var(--pn);color:var(--mu);outline:1px solid var(--ln)}
+.sh{display:flex;gap:3px;margin:6px 0 2px}
+.sh i{flex:1;height:10px;background:#1b212c;transform:skewX(-20deg);transition:background .08s,box-shadow .08s}
+.sh i.l{background:var(--gr);box-shadow:0 0 8px var(--gr)}
+.sh i.y{background:var(--org);box-shadow:0 0 8px var(--org)}
+.sh i.r{background:var(--hot);box-shadow:0 0 10px var(--hot)}
+.sh.f i{background:var(--cy);box-shadow:0 0 12px var(--cy)}
+.tach{position:relative;margin:0 auto;max-width:380px}
+.tach svg{width:100%;display:block}
+.cen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:6%}
+.gear{font:900 64px/1 var(--f);font-style:italic;color:var(--tx);text-shadow:0 0 22px rgba(255,42,61,.6)}
+.spd{font:900 34px/1 var(--f);font-style:italic;margin-top:4px}
+.spd small{font:500 10px var(--f);color:var(--mu);margin-left:4px;font-style:normal}
+.rl{font:500 10px var(--f);color:var(--mu);letter-spacing:2px;margin-top:6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.pn{background:linear-gradient(160deg,#151a24,var(--pn));border:1px solid var(--ln);padding:10px 12px;
+clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));position:relative}
+.pn:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--hot)}
+.pn.c:before{background:var(--cy)}.pn.o:before{background:var(--org)}.pn.g:before{background:var(--gr)}
+.k{font:500 9px var(--f);letter-spacing:1.5px;color:var(--mu);text-transform:uppercase}
+.v{font:700 24px var(--f);font-style:italic;margin-top:3px;font-variant-numeric:tabular-nums}
+.v small{font:500 10px var(--f);color:var(--mu);margin-left:3px;font-style:normal}
+.m{height:4px;background:#1b212c;margin-top:7px;transform:skewX(-25deg)}
+.m i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--org),var(--hot));transition:width .25s}
+.sec{display:none}.sec.a{display:block}
+.mode{display:flex;gap:6px;margin:8px 0}
+.mode button{flex:1;font:700 10px var(--f);letter-spacing:1px;color:var(--mu);background:var(--pn);border:1px solid var(--ln);padding:9px 0;cursor:pointer;transform:skewX(-14deg)}
+.mode button.a{color:#fff;border-color:var(--hot);box-shadow:0 0 14px rgba(255,42,61,.45) inset}
+.row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--ln);font-size:13px}
+.row:last-child{border:0}.row b{font:700 12px var(--f)}
+.ok{color:var(--gr)}.wn{color:var(--org)}.bd{color:var(--hot)}
+.dtc{font:500 12px var(--f);margin-top:6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(7,8,11,.92);border-top:1px solid var(--ln);backdrop-filter:blur(8px)}
+.tabs button{flex:1;font:700 11px var(--f);letter-spacing:2px;color:var(--mu);background:none;border:0;padding:10px 0;cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.a{color:var(--tx);border-color:var(--hot);text-shadow:0 0 10px var(--hot)}
+.nt{font-size:10px;color:var(--mu);text-align:center;margin-top:10px}
+.sec.a{animation:inn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes inn{from{opacity:0;transform:translateY(12px)}}
+.gear{display:inline-block}
+.gear.pop{animation:pop .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{0%{transform:scale(1.4) skewX(-8deg);color:var(--cy);text-shadow:0 0 34px var(--cy)}100%{transform:none}}
+.tach{transition:filter .35s}
+.tach.red{filter:drop-shadow(0 0 16px rgba(255,42,61,.6))}
+.pn{transition:transform .18s,filter .3s}.pn:active{transform:scale(.97);filter:brightness(1.25)}
+.btn,.mode button,.tabs button{transition:transform .15s,box-shadow .3s,color .3s,border-color .3s,text-shadow .3s}
+.btn:active{transform:scale(.93)}.mode button:active{transform:skewX(-14deg) scale(.93)}
+.pn:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.05) 50%,transparent 60%);background-size:250% 100%;animation:shn 6s linear infinite;pointer-events:none}
+@keyframes shn{from{background-position:150% 0}to{background-position:-100% 0}}
+.gc{width:100%;height:60px;display:block;margin-top:6px}
+.mp{width:100%;height:260px;display:block;background:#0b0e14;border:1px solid var(--ln)}
+.sb{display:flex;gap:3px;align-items:flex-end;height:40px;margin-top:10px}.sb i{flex:1;height:8%;background:#1b212c;transition:height .5s,background .5s}
+.lk{color:var(--cy);font:700 10px var(--f);letter-spacing:1px;text-decoration:none}
+.tabs button{letter-spacing:1px;font-size:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== v2 landscape ===== */
+body{max-width:none;margin:0;padding:8px 14px 8px 80px}
+.top{height:42px;margin-bottom:6px;gap:10px}
+.tabs{top:0;right:auto;bottom:0;width:68px;max-width:none;margin:0;flex-direction:column;justify-content:center;gap:6px;padding:8px 6px;border-top:0;border-right:1px solid var(--ln);background:linear-gradient(180deg,rgba(16,19,26,.96),rgba(7,8,11,.96))}
+.tabs button{border-bottom:0;border-left:3px solid transparent;padding:13px 0;font-size:9px;letter-spacing:1px}
+.tabs button.a{border-left-color:var(--hot);background:linear-gradient(90deg,rgba(255,255,255,.07),transparent)}
+.sec.a{animation:none}
+.pn{background:linear-gradient(160deg,#181e2a,#0e1118);box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05)}
+.pn.c:before,.pn:before{box-shadow:0 0 12px currentColor}
+.nt{position:fixed;right:14px;bottom:3px;margin:0;opacity:.55;font-size:9px}
+#s-drive.a{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:auto 1fr auto;gap:8px 18px;height:calc(100vh - 78px)}
+#s-drive>.sh{grid-column:1;grid-row:1;margin:0}
+#s-drive>.tach{grid-column:1;grid-row:2/4;align-self:center;justify-self:center;width:min(100%,calc(100vh - 118px));isolation:isolate}
+.tach:before{content:"";position:absolute;inset:-8%;z-index:-1;background:radial-gradient(circle,rgba(255,42,61,.2),transparent 66%);background:radial-gradient(circle,color-mix(in srgb,var(--hot) 24%,transparent),transparent 66%)}
+#s-drive>.mode{grid-column:2;grid-row:1;margin:0}
+#s-drive>.g2{grid-column:2;grid-row:2;grid-template-columns:repeat(3,1fr);align-content:center;margin:0}
+#s-drive>.pn:last-child{grid-column:2;grid-row:3;margin:0!important}
+#gl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#s-map.a,#s-gps.a,#s-sys.a{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;align-content:start}
+#s-map>*{grid-column:2}
+#s-map>.mp{grid-column:1;grid-row:1/9;height:calc(100vh - 84px);margin:0!important}
+#s-gps>*{grid-column:1}
+#s-gps>.g2{grid-column:2;grid-row:1/5;margin:0}
+#s-sys>*{grid-column:1;margin-top:0!important}
+#s-sys>:nth-child(2){grid-column:2;grid-row:1/3}
+body:not(.isadm) #mdl,body:not(.isadm) #plug{display:none}
+body:not(.test) #reacq,body:not(.test) #mode,body:not(.test) #tb{display:none}
+#mdl,#plug{display:none!important}
+.tb{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+/* admin */
+.ab{display:flex;align-items:center;gap:7px;font:700 10px var(--f);letter-spacing:1px;color:var(--mu);background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:8px 13px;cursor:pointer;transition:color .3s,border-color .3s,box-shadow .3s}
+.ab svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ab.in{color:var(--gr);border-color:var(--gr);box-shadow:0 0 14px rgba(50,255,138,.35)}
+.ink{position:fixed;border-radius:50%;pointer-events:none;z-index:40}
+.ov{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:14px;background:#07080b;background:radial-gradient(ellipse at 85% 0,color-mix(in srgb,var(--hot) 26%,#07080b),#07080b 62%),repeating-linear-gradient(45deg,#0a0c11 0 3px,#07080b 3px 6px)}
+.ov.on{display:flex}
+.pc{display:flex;gap:56px;align-items:center}
+.pt{font:900 22px var(--f);font-style:italic}
+.dots{display:flex;gap:16px;margin:20px 0 12px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mu);transition:.15s}
+.dots i.f{background:var(--hot);border-color:var(--hot);box-shadow:0 0 14px var(--hot)}
+.dots.sk{animation:sk .4s}@keyframes sk{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.pad{display:grid;grid-template-columns:repeat(3,68px);gap:10px}
+.pad button{height:50px;font:700 20px var(--f);color:var(--tx);background:linear-gradient(160deg,#1a2130,#0e1118);border:1px solid var(--ln);border-radius:12px;cursor:pointer;transition:transform .12s,background .12s}
+.pad button:active{background:var(--hot);transform:scale(.93)}
+.pm{min-height:18px;font-size:12px;color:var(--mu)}
+.x{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:16px;width:42px;height:42px;background:rgba(16,19,26,.8);border:1px solid var(--ln);border-radius:50%;cursor:pointer}
+.x i{position:absolute;left:12px;top:20px;width:16px;height:2px;border-radius:2px;background:var(--tx)}
+.x i:first-child{transform:rotate(45deg)}.x i:last-child{transform:rotate(-45deg)}
+.ov.on .x i:first-child{animation:m1 .5s .2s cubic-bezier(.2,.8,.2,1) both}
+.ov.on .x i:last-child{animation:m2 .5s .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes m1{from{transform:translateY(-5px)}to{transform:rotate(45deg)}}@keyframes m2{from{transform:translateY(5px)}to{transform:rotate(-45deg)}}
+.ap{width:min(860px,100%);max-height:100%;overflow:auto;padding-right:48px}
+.ah{display:flex;align-items:center;gap:14px;margin-bottom:12px}.ah b{font:900 22px var(--f);font-style:italic}.ah span{font-size:12px}
+.ag{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ag section{background:linear-gradient(160deg,#181e2a,#0e1118);border:1px solid var(--ln);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:9px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.ag h3{margin:0;font:700 11px var(--f);color:var(--mu);letter-spacing:1px}
+.ag p{margin:0;font-size:11px;color:var(--mu);min-height:14px}
+.sw{display:flex;gap:10px}.sw button{width:32px;height:32px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw button.a{border-color:#fff;box-shadow:0 0 14px currentColor}
+.ag input[type=range]{width:100%;accent-color:var(--hot)}
+#np,#ws,#gk,#bn{background:#0b0e14;border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:9px;font:700 14px var(--f);width:100%}
+.ag .btn{clip-path:none;border-radius:10px;padding:11px 8px}
+.ag .row{padding:5px 0;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="logo">ECU<b>//</b><span id="lg">WAVE125i</span></div>
+  <div class="st" id="link"><span class="led"></span><span id="lt">OFFLINE</span><span id="rs"></span></div>
+  <button class="btn g" id="tr">WIFI</button>
+  <button class="btn" id="conn">CONNECT</button>
+  <button class="ab" id="ab" aria-label="Admin"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span id="abt">ADMIN</span></button>
+</div>
+
+<div class="sec a" id="s-drive">
+  <div class="sh" id="sh"></div>
+  <div class="tach">
+    <svg viewBox="0 0 300 300" id="svg">
+      <defs><linearGradient id="gd" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#19e3ff"/><stop offset=".6" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ff2a3d"/></linearGradient>
+      <filter id="gl"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <circle cx="150" cy="150" r="138" fill="#0b0e14" stroke="#242a36" stroke-width="2"/>
+      <path id="bg" fill="none" stroke="#1b212c" stroke-width="14"/>
+      <path id="red" fill="none" stroke="#ff2a3d" stroke-width="14" opacity=".35"/>
+      <path id="pg" fill="none" stroke="url(#gd)" stroke-width="14" filter="url(#gl)"/>
+      <g id="tk"></g>
+      <g id="nd"><polygon points="150,150 146,40 150,22 154,40" fill="#ff2a3d" filter="url(#gl)"/></g>
+      <circle cx="150" cy="150" r="9" fill="#10131a" stroke="#ff2a3d" stroke-width="2"/>
+    </svg>
+    <div class="cen">
+      <div class="gear" id="gear">N</div>
+      <div class="spd"><span id="spd">0</span><small>KM/H</small></div>
+      <div class="rl"><span id="rpm">0</span> RPM</div>
+    </div>
+  </div>
+  <div class="mode" id="mode">
+    <button data-m="idle" class="a">IDLE</button><button data-m="cruise">CRUISE</button><button data-m="rev">ATTACK</button>
+  </div>
+  <div class="g2">
+    <div class="pn"><div class="k">THROTTLE</div><div class="v"><span id="tps">0</span><small>%</small></div><div class="m"><i id="tpsb"></i></div></div>
+    <div class="pn c"><div class="k">COOLANT</div><div class="v"><span id="ect">0</span><small>°C</small></div><div class="m"><i id="ectb"></i></div></div>
+    <div class="pn o"><div class="k">INTAKE</div><div class="v"><span id="iat">0</span><small>°C</small></div><div class="m"><i id="iatb"></i></div></div>
+    <div class="pn"><div class="k">MAP</div><div class="v"><span id="map">0</span><small>kPa</small></div><div class="m"><i id="mapb"></i></div></div>
+    <div class="pn g"><div class="k">BATTERY</div><div class="v"><span id="bv">0</span><small>V</small></div></div>
+    <div class="pn c"><div class="k">INJECTOR</div><div class="v"><span id="inj">0</span><small>ms</small></div></div>
+  </div>
+  <div class="pn o" style="margin-top:8px"><div class="k">DTC</div><div class="dtc" id="dtc">—</div></div>
+</div>
+
+<div class="sec" id="s-graph">
+  <div class="mode" style="margin-top:6px"><button class="a" id="frz">LIVE · 30s</button></div>
+  <div id="gl"></div>
+</div>
+<div class="sec" id="s-map">
+  <div class="mp" id="mapc" style="margin-top:6px"></div>
+  <div class="g2">
+    <div class="pn"><div class="k">DISTANCE</div><div class="v"><span id="rd">0.00</span><small>KM</small></div></div>
+    <div class="pn c"><div class="k">TIME</div><div class="v" id="rt">00:00</div></div>
+    <div class="pn o"><div class="k">AVG SPEED</div><div class="v"><span id="ra">0</span><small>KM/H</small></div></div>
+    <div class="pn g"><div class="k">MAX SPEED</div><div class="v"><span id="rm">0</span><small>KM/H</small></div></div>
+  </div>
+  <div style="display:flex;gap:8px;margin:10px 0 4px"><button class="btn" id="rec" style="flex:1">● REC</button><button class="btn g" id="live">LIVE</button></div>
+  <div class="nt" id="recmsg" style="margin:4px 0 8px"></div>
+  <a class="lk" id="cur" target="_blank" rel="noopener" href="#">ตำแหน่งปัจจุบัน → GOOGLE MAPS ↗</a>
+  <div class="k" style="margin:14px 0 8px">SAVED TRIPS</div><div id="trl"></div>
+</div>
+<div class="sec" id="s-gps">
+  <div class="pn" style="margin-top:6px"><div class="k">GPS SPEED</div><div class="v" style="font-size:44px"><span id="gs">0</span><small>KM/H</small></div></div>
+  <div class="pn o" style="margin-top:8px"><div class="k">GPS STATUS</div><div class="v" id="fx">—</div><div class="sb" id="sb"></div></div>
+  <button class="btn g" id="reacq" style="width:100%;margin-top:8px">RE-ACQUIRE · COLD START</button>
+  <div class="g2">
+    <div class="pn c"><div class="k">LAT</div><div class="v" style="font-size:16px" id="lat">—</div></div>
+    <div class="pn c"><div class="k">LON</div><div class="v" style="font-size:16px" id="lon">—</div></div>
+    <div class="pn"><div class="k">HEADING</div><div class="v" id="hdg">—</div></div>
+    <div class="pn"><div class="k">ALTITUDE</div><div class="v" id="alt">—</div></div>
+    <div class="pn g"><div class="k">SATELLITES</div><div class="v" id="sat">—</div></div>
+    <div class="pn o"><div class="k">TRIP</div><div class="v"><span id="trip">0.0</span><small>KM</small></div></div>
+  </div>
+</div>
+
+<div class="sec" id="s-sys">
+  <div class="pn g" style="margin-top:6px"><div class="k">DISPLAY BATTERY · 3.7V 1500mAh</div>
+    <div class="v" style="font-size:40px"><span id="soc">0</span><small>% <span id="bvv"></span></small></div><div class="m"><i id="socb"></i></div></div>
+  <div class="pn" style="margin-top:8px">
+    <div class="row"><span>TP4056 CHARGE</span><b id="chg">—</b></div>
+    <div class="row"><span>RUNTIME LEFT</span><b id="eta">—</b></div>
+    <div class="row"><span>12V→5V</span><b id="r5">—</b></div>
+    <div class="row"><span>BATT→5V</span><b id="r5b">—</b></div>
+    <div class="row"><span>ESP32-C3</span><b id="esp">—</b></div>
+    <div class="row"><span>K-LINE</span><b id="kl">—</b></div>
+    <div class="row"><span>GPS ATGM336H</span><b id="gm">—</b></div>
+    <div class="row"><span>LCD 2432S028R</span><b id="lcd">—</b></div>
+  </div>
+  <div style="margin-top:10px"><button class="btn" id="mdl" style="width:100%;margin-bottom:8px">MODEL: WAVE 125i</button><button class="btn g" id="plug" style="width:100%">PLUG IN CHARGER</button></div>
+</div>
+<div class="nt" id="ntx"></div>
+
+<div class="tabs" id="tabs"><button data-t="drive" class="a">DRIVE</button><button data-t="graph">GRAPH</button><button data-t="map">MAP</button><button data-t="gps">GPS</button><button data-t="sys">SYS</button></div>
+
+<div class="ov" id="pin"><button class="x" id="pinx" aria-label="ปิด"><i></i><i></i></button>
+ <div class="pc"><div><div class="pt">รหัสผู้ดูแล</div><div class="dots" id="dots"></div><div class="pm" id="pm"></div></div><div class="pad" id="pad"></div></div></div>
+<div class="ov" id="adp"><button class="x" id="adx" aria-label="ปิด"><i></i><i></i></button>
+ <div class="ap"><div class="ah"><b>ADMIN</b><span class="ok">● เข้าสู่ระบบแล้ว</span></div>
+ <div class="ag">
+  <section><h3>ธีมสี</h3><div class="sw" id="sw"></div><p>เปลี่ยนสีหลักของหน้าจอ</p></section>
+  <section><h3>เรดไลน์</h3><input type="range" id="rl" min="7000" max="10000" step="100"><p id="rv"></p></section>
+  <section><h3>โหมดทดลอง</h3><button class="btn g" id="a-test">เปิดโหมดทดลอง</button><div class="tb" id="tb"><button class="btn g" id="a-idle">IDLE</button><button class="btn g" id="a-cru">CRUISE</button><button class="btn g" id="a-atk">ATTACK</button><button class="btn g" id="a-plug">ชาร์จ</button><button class="btn g" id="a-mdl" style="grid-column:1/3"></button></div><p>ใช้ข้อมูลสุ่มทดสอบหน้าจอ ปิดอยู่จะใช้ข้อมูลจริง</p></section>
+  <section><h3>เชื่อมต่อ ESP32</h3><input id="ws" placeholder="ws://192.168.4.1:81"><input id="bn" placeholder="ชื่อ BLE (เริ่มต้น ECU)"><button class="btn" id="a-ws">บันทึก</button><p>WIFI = WebSocket · BLE = Nordic UART (ใช้ตอนขับขี่) ส่ง JSON เช่น {"rpm":3200,"spd":54,"gear":3,"tps":12,"ect":85,"iat":34,"map":45,"bv":13.9,"inj":2.1,"dtc":["P0217"]}</p></section>
+  <section><h3>Google Maps</h3><input id="gk" placeholder="API key (ไม่ใส่ก็ได้)"><button class="btn" id="a-gk">บันทึกคีย์</button><p>ไม่มีคีย์ = แผนที่แบบฝัง มีคีย์ = เส้นทางสดและหมุดบอกทิศ</p></section>
+  <section><h3>เปลี่ยนรหัสผ่าน</h3><input id="np" type="password" inputmode="numeric" maxlength="6" placeholder="ตัวเลข 2-6 หลัก"><button class="btn" id="a-pin">บันทึกรหัส</button><p id="a-msg"></p></section>
+  <section><h3>ข้อมูลทริป</h3><button class="btn g" id="a-clr">ลบทริปทั้งหมด</button><p id="a-cm"></p></section>
+  <section><h3>ระบบ</h3><div class="row"><span>เวอร์ชัน</span><b id="a-ver">V1.0</b></div><div class="row"><span>ข้อมูล</span><b class="ok" id="a-src">จริง</b></div><button class="btn" id="a-out">ล็อกผู้ดูแล</button></section>
+ </div></div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},NS="http://www.w3.org/2000/svg";
+var A0=135,SW=270,MAX=10000,RL=8500;
+function pt(a,r){var t=a*Math.PI/180;return [150+r*Math.cos(t),150+r*Math.sin(t)]}
+function arc(a,b,r){var p=pt(a,r),q=pt(b,r);return "M"+p[0]+" "+p[1]+" A"+r+" "+r+" 0 "+((b-a)>180?1:0)+" 1 "+q[0]+" "+q[1]}
+var R=118,PL=arc(A0,A0+SW,R);
+$("bg").setAttribute("d",PL);$("pg").setAttribute("d",PL);
+$("red").setAttribute("d",arc(A0+SW*RL/MAX,A0+SW,R));
+var len=$("pg").getTotalLength?$("pg").getTotalLength():0;
+$("pg").style.strokeDasharray=len+" "+len;$("pg").style.strokeDashoffset=len;
+var tk=$("tk");
+for(var i=0;i<=40;i++){var a=A0+SW*i/40,big=i%4==0,p=pt(a,big?96:101),q=pt(a,108);
+ var l=document.createElementNS(NS,"line");l.setAttribute("x1",p[0]);l.setAttribute("y1",p[1]);l.setAttribute("x2",q[0]);l.setAttribute("y2",q[1]);
+ l.setAttribute("stroke",i*250>=RL?"#ff2a3d":big?"#eef2f7":"#556");l.setAttribute("stroke-width",big?2.5:1.2);tk.appendChild(l);
+ if(big){var s=pt(a,82),t=document.createElementNS(NS,"text");t.setAttribute("x",s[0]);t.setAttribute("y",s[1]+4);t.setAttribute("text-anchor","middle");
+  t.setAttribute("font-size","11");t.setAttribute("font-weight","700");t.setAttribute("font-family","Orbitron,sans-serif");t.setAttribute("fill",i*250>=RL?"#ff2a3d":"#9aa5b6");t.textContent=i/4;tk.appendChild(t)}}
+var sh=$("sh"),LEDS=12;for(i=0;i<LEDS;i++)sh.appendChild(document.createElement("i"));
+window.ECU={rl:function(v){if(v==null)return RL;RL=v;$("red").setAttribute("d",arc(A0+SW*RL/MAX,A0+SW,R));var c=0,j=0;[].forEach.call(tk.children,function(e){if(e.tagName=="line"){j=c++;e.setAttribute("stroke",j*250>=RL?"#ff2a3d":j%4==0?"#eef2f7":"#556")}else e.setAttribute("fill",j*250>=RL?"#ff2a3d":"#9aa5b6")})}};
+try{var q=+localStorage.getItem("ecuRL");if(q>=7000&&q<=10000)ECU.rl(q)}catch(e){}
+
+var T=false,G={t:0,sat:0,cn:[],acc:999,alt:0,spd:0},E={t:0},ws=null,gmap,mk,pl,gst=0,gfail=false,gkey="",dmT=0,emb=null,embT=0,embP=null,on=false,mode="idle",chg=false,soc=82,trip=0,lat=13.7563,lon=100.5018,hdg=45,rpm=0,spd=0,ect=30,iat=30,tps=0,tick=0,last=Date.now();
+var P={idle:{r:1500,s:0,t:2},cruise:{r:5200,s:55,t:18},rev:{r:9200,s:100,t:85}};
+var gearsAt=[0,14,30,48];
+function lerp(a,b,k){return a+(b-a)*k}function rn(a){return (Math.random()-.5)*a}
+function S(id,v){$(id).textContent=v}function B(id,p){$(id).style.width=Math.max(0,Math.min(100,p))+"%"}
+function gearOf(s){if(s<3)return "N";var g=1;for(var i=1;i<gearsAt.length;i++)if(s>=gearsAt[i])g=i+1;return Math.min(g,4)}
+
+var DT=.016,tR=0,tS=0,tT=0,lastSim=0,lastG="",sweep=0,TCH=document.querySelector(".tach");
+function ez(a,b,k){return a+(b-a)*(1-Math.exp(-k*DT))}
+function draw(){
+  var n=Date.now();DT=Math.min((n-last)/1000,.1);last=n;tick++;
+  if(n-lastSim>110){lastSim=n;var p=P[mode];
+    if(T){tR=on?p.r+rn(mode=="rev"?500:120):0;tS=on?p.s+rn(2):0;tT=on?p.t+rn(3):0;if(on)hdg=(hdg+rn(5)+360)%360}
+    else{var oe=on&&n-E.t<3000;tR=oe?(E.rpm||0):0;tT=oe?(E.tps||0):0;tS=(oe&&E.spd!=null)?+E.spd:(n-G.t<3000?G.spd:0)}}
+  if(n<sweep){var up=(sweep-n)>600;tR=up?MAX:1500;tS=up?110:0}
+  rpm=ez(rpm,tR,on?6:4);spd=ez(spd,tS,T?(on?1.6:3):10);tps=ez(tps,tT,on?8:5);
+  if(!T)trip+=spd/3600*DT;
+  if(T&&on){ect=ez(ect,mode=="idle"?88:mode=="cruise"?92:101,.03)+rn(.02);iat=ez(iat,38+tps*.2,.1);
+    trip+=spd/3600*DT;lat+=Math.cos(hdg*Math.PI/180)*spd*2.5e-6*DT;lon+=Math.sin(hdg*Math.PI/180)*spd*2.5e-6*DT}
+  soc=Math.max(5,Math.min(100,soc+(chg?.04:(on?-.015:0))*DT));
+  var r=Math.round(rpm);S("rpm",r);S("spd",Math.round(spd));var g=T?(on?gearOf(spd):"–"):(on&&n-E.t<3000&&E.gear!=null?E.gear:"–");if(g!==lastG){lastG=g;var ge=$("gear");ge.textContent=g;ge.classList.remove("pop");void ge.offsetWidth;ge.classList.add("pop")}
+  $("pg").style.strokeDashoffset=len*(1-Math.min(r,MAX)/MAX);
+  $("nd").setAttribute("transform","rotate("+(A0+SW*Math.min(r,MAX)/MAX-270)+" 150 150)");
+  var lit=on?Math.round(Math.max(0,(r-4000)/(RL+300-4000))*LEDS):0,flash=r>RL+250&&(Math.floor(n/70)%2==0);TCH.classList.toggle("red",r>RL);
+  sh.className="sh"+(flash?" f":"");
+  for(i=0;i<LEDS;i++)sh.children[i].className=(!flash&&i<lit)?(i<LEDS*.4?"l":i<LEDS*.75?"y":"r"):"";
+  if(tick%6==0){var ok=T?on:(on&&n-E.t<3000),Q=function(v){return ok?Math.round(v):"--"};
+  if(!T&&ok){if(E.ect!=null)ect=E.ect;if(E.iat!=null)iat=E.iat}
+  S("tps",Q(tps));S("ect",Q(ect));S("iat",Q(iat));
+  var mp=T?(on?30+tps*.9+rn(2):0):(ok&&E.map||0);S("map",Q(mp));
+  S("bv",T?(on?(14.1+rn(.2)).toFixed(1):"0.0"):(ok&&E.bv!=null?(+E.bv).toFixed(1):"--"));
+  S("inj",T?(on?(1.6+tps*.07+rn(.1)).toFixed(1):"0.0"):(ok&&E.inj!=null?(+E.inj).toFixed(1):"--"));
+  B("tpsb",ok?tps:0);B("ectb",ok?(ect-40)/80*100:0);B("iatb",ok?iat/80*100:0);B("mapb",ok?mp:0);
+  $("dtc").innerHTML=!ok?"—":T?(ect>97?'<span class="wn">P0217 ENGINE OVERTEMP</span>':'<span class="ok">NO FAULT CODES</span>'):(E.dtc&&E.dtc.length?'<span class="bd">'+E.dtc.join("  ")+'</span>':'<span class="ok">NO FAULT CODES</span>');
+  S("gs",Math.round(T?spd:(n-G.t<3000?G.spd:0)));S("trip",trip.toFixed(1));
+  S("soc",T?Math.round(soc):(ok&&E.soc!=null?Math.round(E.soc):"—"));S("bvv",T?(3.3+soc/100*.9).toFixed(2)+"V":"");B("socb",T?soc:ok&&E.soc||0);
+  S("chg",T?(chg?"CHARGING":"IDLE"):"—");S("eta",T?(chg?"—":(soc/100*1500/170).toFixed(1)+" H"):"—");
+  S("r5",T?(on?"5.02 V":"0 V"):(ok&&E.v5!=null?(+E.v5).toFixed(2)+" V":"—"));S("r5b",T?(chg||!on?"STANDBY":"5.05 V"):"—");
+  S("esp",on?"ONLINE":"OFFLINE");S("kl",T?(on?"LINKED":"NO DATA"):(ok&&E.kl!==false?"LINKED":"NO DATA"));S("gm",T?(on?"3D FIX":"OFF"):(n-G.t<5000?"FIX":"OFF"));S("lcd",T?(on?"ON":"OFF"):"—");
+  S("rs",T&&on?Math.round(-55+rn(8))+"dBm":"");
+  slow();}
+}
+
+var SEN=[["RPM","#ff2a3d",0,10000,function(){return rpm}],["SPEED","#19e3ff",0,120,function(){return spd}],["COOLANT","#ff8a1f",40,120,function(){return ect}],["THROTTLE","#32ff8a",0,100,function(){return tps}],["MAP kPa","#b36bff",0,110,function(){return T?(on?30+tps*.9:0):(E.map||0)}],["BATTERY V","#ffe14a",10,15,function(){return T?(on?14.1+rn(.2):10):(E.bv||10)}]],
+ H=SEN.map(function(){return []}),HN=150,frz=false,lastH=0,fixT=0,ls=Date.now(),lastR=0,rec=false,cur=[],recD=0,recT0=0,mx=0,mrp=0,trips=[],view=-1,tab="drive",
+ SB=[.55,.8,.4,.9,.65,.5,.75,.35,.85,.6,.45,.7];
+try{trips=JSON.parse(localStorage.getItem("ecuTrips")||"[]")}catch(e){}
+SEN.forEach(function(s,i){var d=document.createElement("div");d.className="pn";d.style.marginBottom="8px";
+ d.innerHTML='<div class="k" style="display:flex;justify-content:space-between"><span>'+s[0]+'</span><b id="gv'+i+'" style="color:'+s[1]+'">0</b></div><canvas class="gc"></canvas>';$("gl").appendChild(d)});
+for(var q=0;q<12;q++)$("sb").appendChild(document.createElement("i"));
+function fmt(t){t=Math.floor(t);var m=Math.floor(t/60),s=t%60;return (m<10?"0":"")+m+":"+(s<10?"0":"")+s}
+function sv(){try{localStorage.setItem("ecuTrips",JSON.stringify(trips))}catch(e){}}
+function size(c){var w=c.clientWidth,h=c.clientHeight,dp=window.devicePixelRatio||1;if(!w)return null;
+ if(c.width!=Math.round(w*dp)){c.width=Math.round(w*dp);c.height=Math.round(h*dp)}
+ var x=c.getContext("2d");x.setTransform(dp,0,0,dp,0,0);x.clearRect(0,0,w,h);return [x,w,h]}
+function gfx(){var cs=document.querySelectorAll(".gc");for(var i=0;i<cs.length;i++){var z=size(cs[i]);if(!z)continue;
+ var x=z[0],w=z[1],ht=z[2],s=SEN[i],h=H[i];
+ x.strokeStyle="#1b212c";x.lineWidth=1;for(var g=1;g<4;g++){x.beginPath();x.moveTo(0,ht*g/4);x.lineTo(w,ht*g/4);x.stroke()}
+ if(h.length<2)continue;
+ x.beginPath();for(var j=0;j<h.length;j++){var px=w*(j+HN-h.length)/(HN-1),py=ht-2-(ht-6)*Math.max(0,Math.min(1,(h[j]-s[2])/(s[3]-s[2])));j?x.lineTo(px,py):x.moveTo(px,py)}
+ x.strokeStyle=s[1];x.lineWidth=2;x.lineJoin="round";x.shadowColor=s[1];x.shadowBlur=6;x.stroke();x.shadowBlur=0;
+ x.lineTo(w,ht);x.lineTo(w*(HN-h.length)/(HN-1),ht);x.globalAlpha=.15;x.fillStyle=s[1];x.fill();x.globalAlpha=1}}
+try{gkey=localStorage.getItem("ecuGk")||""}catch(e){}
+var DK=[{elementType:"geometry",stylers:[{color:"#0b0e14"}]},{elementType:"labels.text.fill",stylers:[{color:"#9aa5b6"}]},{elementType:"labels.text.stroke",stylers:[{color:"#0b0e14"}]},{featureType:"road",elementType:"geometry",stylers:[{color:"#2a3140"}]},{featureType:"water",elementType:"geometry",stylers:[{color:"#06202a"}]},{featureType:"poi",stylers:[{visibility:"off"}]}];
+window.gm_authFailure=function(){gfail=true;gmap=null;S("recmsg","Google Maps API key ใช้ไม่ได้ ตรวจสอบคีย์ในหน้า Admin");drawMap()};
+function gload(){if(gst||!gkey||gfail)return;gst=1;window.__gm=function(){gst=2;drawMap()};var s=document.createElement("script");s.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(gkey)+"&callback=__gm&language=th";s.onerror=function(){gfail=true;drawMap()};document.head.appendChild(s)}
+function drawMap(){
+ var box=$("mapc"),pts=view>=0&&trips[view]?trips[view].pts:cur,fix=T?on:G.has;
+ if(gkey&&!gfail){
+  if(gst<2){gload();box.textContent="กำลังโหลด Google Maps…";return}
+  if(!gmap){box.textContent="";gmap=new google.maps.Map(box,{center:{lat:lat,lng:lon},zoom:17,disableDefaultUI:true,zoomControl:true,gestureHandling:"greedy",styles:DK});
+   mk=new google.maps.Marker({map:gmap,icon:{path:google.maps.SymbolPath.FORWARD_CLOSED_ARROW,scale:6,fillColor:"#ff2a3d",fillOpacity:1,strokeColor:"#fff",strokeWeight:1.5,rotation:0}});
+   pl=new google.maps.Polyline({map:gmap,strokeColor:"#19e3ff",strokeWeight:5})}
+  pl.setPath(pts.map(function(p){return {lat:p[0],lng:p[1]}}));
+  if(view<0){if(fix){var q={lat:lat,lng:lon},ic=mk.getIcon();ic.rotation=hdg;mk.setIcon(ic);mk.setPosition(q);gmap.panTo(q)}}
+  else if(pts.length>1){var bd=new google.maps.LatLngBounds();pts.forEach(function(p){bd.extend({lat:p[0],lng:p[1]})});gmap.fitBounds(bd)}
+  return}
+ var u=null;
+ if(view>=0&&pts.length>1){var a=pts[0],z=pts[pts.length-1];embP=null;u="https://maps.google.com/maps?saddr="+a[0]+","+a[1]+"&daddr="+z[0]+","+z[1]+"&hl=th&output=embed"}
+ else if(fix){var dm=embP?Math.hypot((lat-embP[0])*111e3,(lon-embP[1])*111e3*Math.cos(lat*Math.PI/180)):1e9;if(dm>30||(Date.now()-embT>20000&&dm>5)){embP=[lat,lon];embT=Date.now();u="https://maps.google.com/maps?q="+lat+","+lon+"&z=17&hl=th&output=embed"}}
+ else if(!emb||!box.contains(emb)){box.innerHTML='<div class="nt" style="padding:20px">รอสัญญาณ GPS…</div>';return}
+ if(u){if(!emb||!box.contains(emb)){box.innerHTML="";emb=document.createElement("iframe");emb.style.cssText="width:100%;height:100%;border:0";box.appendChild(emb)}emb.src=u}}
+function gm(p){var n=p.length,w=[],i;for(i=1;i<6;i++){var q=p[Math.floor(n*i/6)];w.push(q[0].toFixed(5)+","+q[1].toFixed(5))}
+ var a=p[0],z=p[n-1];return "https://www.google.com/maps/dir/?api=1&origin="+a[0].toFixed(5)+","+a[1].toFixed(5)+"&destination="+z[0].toFixed(5)+","+z[1].toFixed(5)+"&waypoints="+encodeURIComponent(w.join("|"))}
+function renderTrips(){$("trl").innerHTML=trips.length?trips.map(function(t,i){
+ return '<div class="pn'+(i==view?' o':'')+'" style="margin-bottom:8px"><div class="k">'+t.d+'</div><div class="row" style="border:0;padding:6px 0 2px"><b>'+t.dist.toFixed(2)+' KM</b><b>'+fmt(t.dur)+'</b><b>AVG '+Math.round(t.avg)+'</b><b>MAX '+Math.round(t.max)+'</b></div>'
+ +'<div style="display:flex;gap:14px;margin-top:6px;flex-wrap:wrap"><a class="lk" href="#" data-v="'+i+'">VIEW</a><a class="lk" target="_blank" rel="noopener" href="'+gm(t.pts)+'">OPEN IN GOOGLE MAPS ↗</a><a class="lk" href="#" data-x="'+i+'" style="color:var(--hot)">DELETE</a></div></div>'}).join(""):'<div class="nt">ยังไม่มีทริปที่บันทึก</div>'}
+function stopRec(){rec=false;S("rec","● REC");$("rec").className="btn";
+ if(cur.length>1){var t=cur.length;trips.unshift({d:new Date().toLocaleString("th-TH"),pts:cur,dist:recD,dur:t,avg:recD/t*3600,max:mx,mrp:mrp});trips=trips.slice(0,8);sv();view=0}
+ cur=[];renderTrips();drawMap()}
+function slow(){var n=Date.now(),d=Math.min((n-ls)/1000,.5),i;ls=n;
+ if(on)fixT+=d;else fixT=0;
+ var fx,sats;if(T){fx=!on?0:fixT<3?1:fixT<7?2:3;sats=on?Math.min(11,Math.floor(fixT*1.8)+(fixT>.3?1:0)):0}else{fx=!G.t||n-G.t>5000?0:G.acc<=25?3:G.acc<=80?2:1;sats=fx?G.sat:0;fixT=fx==3?99:0}
+ S("fx",[!T&&G.has?"LAST KNOWN":"NO SIGNAL","SEARCHING…","2D FIX","3D FIX"][fx]);$("fx").className="v "+(fx==3?"ok":fx?"wn":"bd");
+ S("sat",(T?on:fx)?sats:"—");S("lat",(T?fx>=2:G.has)?lat.toFixed(5):"—");S("lon",(T?fx>=2:G.has)?lon.toFixed(5):"—");S("hdg",fx>=2?Math.round(hdg)+"°":"—");S("alt",fx>=2?Math.round(T?12+rn(1):G.alt)+" m":"—");
+ var bs=$("sb").children;for(i=0;i<12;i++){bs[i].style.height=(i<sats?(T?SB[i]:Math.min(1,(G.cn[i]||25)/50))*100:8)+"%";bs[i].style.background=i<sats?(fx>=2?"#32ff8a":"#ff8a1f"):""}
+ if((on||!T)&&!frz&&n-lastH>=200){lastH=n;SEN.forEach(function(s,i){H[i].push(s[4]());if(H[i].length>HN)H[i].shift()})}
+ if(rec&&T&&!on)stopRec();
+ if(rec){if(n-lastR>=1000){lastR=n;if(fx==3){cur.push([lat,lon,spd,rpm]);recD+=spd/3600;mx=Math.max(mx,spd);mrp=Math.max(mrp,rpm)}}
+  var t=(n-recT0)/1000;S("rd",recD.toFixed(2));S("rt",fmt(t));S("ra",t>5?Math.round(recD/t*3600):0);S("rm",Math.round(mx))}
+ $("cur").href="https://www.google.com/maps/search/?api=1&query="+lat.toFixed(5)+","+lon.toFixed(5);
+ if(tab=="graph"){for(i=0;i<SEN.length;i++){var h=H[i],l=h.length?h[h.length-1]:0;S("gv"+i,i==5?l.toFixed(1):Math.round(l))}gfx()}
+ if(tab=="map"&&n-dmT>1000){dmT=n;drawMap()}}
+$("rec").onclick=function(){if(rec){stopRec();return}
+ if(T&&!on){S("recmsg","กด CONNECT ก่อน");return}
+ if(fixT<7){S("recmsg","รอ GPS จับสัญญาณ 3D FIX ก่อน");return}
+ S("recmsg","");rec=true;cur=[];recD=mx=mrp=0;recT0=lastR=Date.now();view=-1;S("rec","■ STOP & SAVE");this.className="btn g";renderTrips()};
+$("live").onclick=function(){view=-1;renderTrips();drawMap()};
+$("frz").onclick=function(){frz=!frz;S("frz",frz?"PAUSED":"LIVE · 30s");this.className=frz?"":"a"};
+$("reacq").onclick=function(){fixT=0};
+$("trl").onclick=function(e){var v=e.target.dataset.v,x=e.target.dataset.x;
+ if(v!=null){e.preventDefault();view=+v;renderTrips();drawMap()}
+ if(x!=null){e.preventDefault();trips.splice(+x,1);if(view>=trips.length)view=-1;sv();renderTrips();drawMap()}};
+renderTrips();
+function setOn(c){on=c;if(c)sweep=Date.now()+1300;$("link").className="st"+(c?" on":"");S("lt",c?"LINKED":"OFFLINE");S("conn",c?"DISCONNECT":(want&&!T?"STOP":"CONNECT"));$("conn").className="btn"+(c||(want&&!T)?" g":"")}
+var tr="wifi",want=false,rcT=0,bound=false,fails=0,NAT=false,bn="ECU";
+try{NAT=!!(window.Native&&Native.isNative())}catch(e){}
+try{if(NAT)tr=localStorage.getItem("ecuTr")||"wifi";bn=localStorage.getItem("ecuBn")||"ECU"}catch(e){}
+function trLabel(){S("tr",tr=="ble"?"BLE":"WIFI");$("tr").style.display=NAT?"":"none"}trLabel();
+function lbl(t){if(!on)S("lt",t)}
+function retry(){if(!want)return;clearTimeout(rcT);rcT=setTimeout(go,2500)}
+function go(){if(!want||T)return;
+ if(tr=="ble"&&NAT){try{bn=localStorage.getItem("ecuBn")||"ECU"}catch(e){}try{Native.bleConnect(bn)}catch(e){}return}
+ if(NAT&&!bound){bound=true;try{Native.bindWifi(true)}catch(e){}clearTimeout(rcT);rcT=setTimeout(wsOpen,700);return}
+ wsOpen()}
+function wsOpen(){if(!want)return;var u="ws://192.168.4.1:81";try{u=localStorage.getItem("ecuWs")||u}catch(e){}
+ lbl("CONNECTING…");var w;try{w=ws=new WebSocket(u)}catch(e){ws=null;retry();return}
+ w.onopen=function(){fails=0;setOn(true)};w.onmessage=function(m){ECU.rx(m.data)};
+ w.onclose=w.onerror=function(){if(ws!==w)return;ws=null;E={t:0};setOn(false);fails++;if(fails>=2)lbl("JOIN ESP32 WI-FI");retry()}}
+function stopAll(){want=false;fails=0;clearTimeout(rcT);
+ if(ws){var w=ws;ws=null;w.onclose=w.onerror=null;try{w.close()}catch(e){}}
+ if(NAT){try{Native.bleStop()}catch(e){}if(bound){bound=false;try{Native.bindWifi(false)}catch(e){}}}
+ E={t:0};setOn(false)}
+function wsx(){stopAll()}
+$("conn").onclick=function(){
+ if(T){if(on){setOn(false);return}S("conn","...");setTimeout(function(){setOn(true)},800);return}
+ if(want||on){stopAll();return}
+ want=true;fails=0;S("conn","STOP");go()};
+$("tr").onclick=function(){if(T)return;if(want||on)stopAll();tr=tr=="ble"?"wifi":"ble";try{localStorage.setItem("ecuTr",tr)}catch(e){}trLabel()};
+try{if(NAT)$("a-ver").textContent="V"+Native.version()}catch(e){}
+ECU.rx=function(s){try{var o=JSON.parse(s);if(o&&typeof o=="object"){for(var k in o)E[k]=o[k];E.t=Date.now()}}catch(e){}};
+ECU.ble=function(st,m){
+ if(st=="connected"){fails=0;setOn(true);return}
+ if(st=="scan"||st=="connecting"){lbl(m);return}
+ setOn(false);
+ if(st=="off"||st=="denied"||st=="badsvc"){want=false;S("lt",m);S("conn","CONNECT");return}
+ if(want){S("conn","STOP");lbl(m);retry()}};
+ECU.gps=function(o){if(T)return;G.has=1;G.t=Date.now()-(o.age||0);G.spd=o.spd<1.5?0:o.spd;G.acc=o.acc;G.alt=o.alt;lat=o.lat;lon=o.lon;if(o.hdg>=0&&o.spd>2)hdg=o.hdg};
+ECU.sat=function(u,c){G.sat=u;G.cn=c};
+ECU.test=function(v){if(v==null)return T;wsx();T=!!v;document.body.classList.toggle("test",T);S("ntx",T?"โหมดทดลอง · ข้อมูลสุ่ม ไม่ใช่ค่าจากรถจริง":"ข้อมูลจริง · GPS จากมือถือ")};
+S("ntx","ข้อมูลจริง · GPS จากมือถือ");
+$("mode").onclick=function(e){var m=e.target.dataset.m;if(!m)return;mode=m;[].forEach.call(this.children,function(b){b.className=b.dataset.m==m?"a":""})};
+var mdl=125;$("mdl").onclick=function(){mdl=mdl==125?110:125;P.rev.r=mdl==125?9200:8800;P.rev.s=mdl==125?100:90;S("mdl","MODEL: WAVE "+mdl+"i");S("lg","WAVE"+mdl+"i")};
+$("plug").onclick=function(){chg=!chg;S("plug",chg?"UNPLUG CHARGER":"PLUG IN CHARGER")};
+$("tabs").onclick=function(e){var t=e.target.dataset.t;if(!t)return;[].forEach.call(this.children,function(b){b.className=b.dataset.t==t?"a":""});
+  tab=t;["drive","graph","map","gps","sys"].forEach(function(x){$("s-"+x).className="sec"+(x==t?" a":"")});if(t=="graph")gfx();if(t=="map")drawMap()};
+(function loop(){draw();requestAnimationFrame(loop)})();
+})();
+</script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},root=document.documentElement,pin="00",buf="",bad=0,lockT=0,adm=false,ct=0;
+var COL=["#ff2a3d","#ff8a1f","#19e3ff","#32ff8a","#b46bff"];
+try{pin=localStorage.getItem("ecuPin")||"00";var th=localStorage.getItem("ecuTh");if(th)root.style.setProperty("--hot",th)}catch(e){}
+function acc(){return getComputedStyle(root).getPropertyValue("--hot").trim()||"#ff2a3d"}
+function R(x,y){return Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))}
+function ink(x,y){var d=document.createElement("div"),r=R(x,y);d.className="ink";d.style.cssText="left:"+x+"px;top:"+y+"px;width:"+2*r+"px;height:"+2*r+"px;margin:"+(-r)+"px 0 0 "+(-r)+"px;background:"+acc();document.body.appendChild(d);
+ d.animate([{transform:"scale(0)",opacity:.3},{transform:"scale(1)",opacity:.22,offset:.65},{transform:"scale(1)",opacity:0}],{duration:640,easing:"cubic-bezier(.4,0,.2,1)"}).onfinish=function(){d.remove()}}
+function show(el,x,y){el.classList.add("on");var c=x+"px "+y+"px";el.animate({clipPath:["circle(0px at "+c+")","circle("+R(x,y)+"px at "+c+")"]},{duration:560,easing:"cubic-bezier(.2,.8,.2,1)"})}
+function hide(el){el.animate({opacity:[1,0]},{duration:220}).onfinish=function(){el.classList.remove("on")}}
+function ctr(){var r=$("ab").getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}
+/* tabs: circular reveal like the sample app */
+$("tabs").addEventListener("click",function(e){var t=e.target.dataset.t;if(!t)return;var s=$("s-"+t),b=s.getBoundingClientRect(),x=e.clientX,y=e.clientY,c=(x-b.left)+"px "+(y-b.top)+"px";
+ s.animate({clipPath:["circle(0px at "+c+")","circle("+(R(x,y)+500)+"px at "+c+")"]},{duration:560,easing:"cubic-bezier(.2,.8,.2,1)"});ink(x,y)});
+/* PIN */
+function dr(){var d=$("dots");d.innerHTML="";for(var i=0;i<pin.length;i++){var e=document.createElement("i");if(i<buf.length)e.className="f";d.appendChild(e)}}
+function msg(t,c){var m=$("pm");m.textContent=t;m.className="pm "+(c||"")}
+function key(k){
+ if(Date.now()<lockT){msg("ลองใหม่ได้ในอีก "+Math.ceil((lockT-Date.now())/1000)+" วินาที","bd");return}
+ if(k=="b")buf=buf.slice(0,-1);else if(buf.length<pin.length)buf+=k;
+ dr();if(buf.length<pin.length)return;
+ if(buf==pin){bad=0;login()}
+ else{bad++;var d=$("dots");d.classList.remove("sk");void d.offsetWidth;d.classList.add("sk");buf="";setTimeout(dr,350);
+  if(bad>=5){bad=0;lockT=Date.now()+30000;msg("ใส่รหัสผิดหลายครั้ง รอ 30 วินาที","bd")}else msg("รหัสไม่ถูกต้อง ("+bad+"/5)","bd")}}
+var pd=$("pad");"123456789 0b".split("").forEach(function(k){if(k==" "){pd.appendChild(document.createElement("span"));return}var b=document.createElement("button");b.textContent=k=="b"?"⌫":k;b.dataset.k=k;pd.appendChild(b)});
+pd.onclick=function(e){var k=e.target.dataset.k;if(k)key(k)};
+function login(){adm=true;document.body.classList.add("isadm");$("ab").classList.add("in");$("abt").textContent="ADMIN ●";hide($("pin"));openAp()}
+function logout(){adm=false;document.body.classList.remove("isadm");$("ab").classList.remove("in");$("abt").textContent="ADMIN";hide($("adp"))}
+$("ab").onclick=function(){var c=ctr();if(adm){openAp()}else{buf="";dr();msg("ใส่รหัสเพื่อเข้าโหมดผู้ดูแล");show($("pin"),c[0],c[1])}};
+$("pinx").onclick=function(){hide($("pin"))};
+$("adx").onclick=function(){hide($("adp"))};
+window.ECUback=function(){if($("adp").classList.contains("on")){hide($("adp"));return true}if($("pin").classList.contains("on")){hide($("pin"));return true}return false};
+/* admin panel */
+function mt(){setTimeout(function(){$("a-mdl").textContent="สลับรุ่น: "+$("mdl").textContent.replace("MODEL: ","")},30)}
+function openAp(){var c=ctr(),v=ECU.rl();$("rl").value=v;$("rv").textContent=v+" rpm";mt();show($("adp"),c[0],c[1])}
+var sw=$("sw"),cur=acc();COL.forEach(function(c){var b=document.createElement("button");b.style.background=b.style.color=c;b.dataset.c=c;if(c==cur)b.className="a";sw.appendChild(b)});
+sw.onclick=function(e){var c=e.target.dataset.c;if(!c)return;root.style.setProperty("--hot",c);try{localStorage.setItem("ecuTh",c)}catch(x){}
+ [].forEach.call(sw.children,function(b){b.className=b.dataset.c==c?"a":""})};
+$("rl").oninput=function(){var v=+this.value;ECU.rl(v);$("rv").textContent=v+" rpm";try{localStorage.setItem("ecuRL",v)}catch(x){}};
+$("a-mdl").onclick=function(){$("mdl").click();mt()};
+function tm(){var t=ECU.test();$("a-test").textContent=t?"ปิดโหมดทดลอง":"เปิดโหมดทดลอง";$("a-src").textContent=t?"จำลอง":"จริง";$("a-src").className=t?"wn":"ok"}tm();
+$("a-test").onclick=function(){ECU.test(!ECU.test());tm()};
+[["a-idle","idle"],["a-cru","cruise"],["a-atk","rev"]].forEach(function(a){$(a[0]).onclick=function(){document.querySelector('#mode [data-m="'+a[1]+'"]').click()}});
+try{$("bn").value=localStorage.getItem("ecuBn")||"";$("ws").value=localStorage.getItem("ecuWs")||"";$("gk").value=localStorage.getItem("ecuGk")||""}catch(e){}
+$("a-ws").onclick=function(){try{localStorage.setItem("ecuWs",$("ws").value.trim());localStorage.setItem("ecuBn",$("bn").value.trim())}catch(x){}};
+$("a-gk").onclick=function(){try{localStorage.setItem("ecuGk",$("gk").value.trim())}catch(x){}location.reload()};
+$("a-plug").onclick=function(){$("plug").click()};
+$("a-pin").onclick=function(){var v=$("np").value,m=$("a-msg");if(!/^\d{2,6}$/.test(v)){m.textContent="รหัสต้องเป็นตัวเลข 2-6 หลัก";m.className="bd";return}
+ try{localStorage.setItem("ecuPin",v)}catch(x){}pin=v;$("np").value="";m.textContent="บันทึกรหัสใหม่แล้ว";m.className="ok"};
+$("a-clr").onclick=function(){var m=$("a-cm"),t=Date.now();if(t-ct<3000){try{localStorage.removeItem("ecuTrips")}catch(x){}location.reload();return}ct=t;m.textContent="แตะอีกครั้งเพื่อยืนยันการลบ";m.className="wn"};
+$("a-out").onclick=logout;
+})();
+</script>
+</body>
+</html>

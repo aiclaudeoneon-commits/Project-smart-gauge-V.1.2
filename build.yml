@@ -1,0 +1,39 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Arrange project folders
+        run: |
+          put() { if [ -f "$1" ]; then mkdir -p "$(dirname "$2")"; mv "$1" "$2"; fi; }
+          put app_build.gradle app/build.gradle
+          put app.build.gradle app/build.gradle
+          put ecu-release.jks app/ecu-release.jks
+          put AndroidManifest.xml app/src/main/AndroidManifest.xml
+          put MainActivity.java app/src/main/java/com/ecumonitor/app/MainActivity.java
+          put BleLink.java app/src/main/java/com/ecumonitor/app/BleLink.java
+          put index.html app/src/main/assets/index.html
+          put ic_launcher.xml app/src/main/res/drawable/ic_launcher.xml
+          for f in app/build.gradle app/ecu-release.jks app/src/main/AndroidManifest.xml app/src/main/java/com/ecumonitor/app/MainActivity.java app/src/main/java/com/ecumonitor/app/BleLink.java app/src/main/assets/index.html app/src/main/res/drawable/ic_launcher.xml settings.gradle build.gradle; do
+            if [ ! -f "$f" ]; then echo "::error::ไม่พบไฟล์ $f (ลืมอัปโหลดหรือเปล่า)"; exit 1; fi
+          done
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.7" }
+      - run: gradle assembleRelease --no-daemon
+      - name: Name the APK by version
+        run: |
+          V=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          cp app/build/outputs/apk/release/app-release.apk "ECU-Monitor-V$V.apk"
+          echo "APK=ECU-Monitor-V$V.apk" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK }}
+          path: ${{ env.APK }}
+          if-no-files-found: error

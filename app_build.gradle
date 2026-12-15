@@ -1,0 +1,29 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.ecumonitor.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.ecumonitor.app'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        // คีย์คงที่ ทำให้ติดตั้งทับเวอร์ชันเก่าได้ทุกครั้ง (ไม่ต้องลบแอปก่อน)
+        ecu {
+            storeFile file('ecu-release.jks')
+            storePassword 'ecumonitor'
+            keyAlias 'ecu'
+            keyPassword 'ecumonitor'
+        }
+    }
+    buildTypes {
+        debug   { signingConfig signingConfigs.ecu }
+        release { signingConfig signingConfigs.ecu; minifyEnabled false }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
